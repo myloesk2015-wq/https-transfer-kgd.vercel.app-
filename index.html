@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfer KGD — Трансфер Калининград</title>
+<style>
+:root{
+  --primary:#00c6ff; 
+  --secondary:#f2e200; 
+  --accent:#ff3b2f;
+  --card:rgba(255,255,255,0.05);
+  --text:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  color:var(--text);
+  display:flex;
+  justify-content:center;
+  padding:20px;
+  overflow:hidden;
+  position:relative;
+}
+/* Canvas фон */
+#bgCanvas{
+  position:fixed;
+  top:0; left:0;
+  width:100%;
+  height:100%;
+  z-index:-1;
+}
+
+/* Контейнер сайта */
+.wrap{
+  width:100%;
+  max-width:1100px;
+  border-radius:20px;
+  overflow:hidden;
+  background:rgba(0,0,0,0.3);
+  backdrop-filter:blur(10px);
+  box-shadow:0 15px 60px rgba(0,0,0,0.6);
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  position:relative;
+  z-index:1;
+}
+
+/* Header */
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.logo{
+  font-size:28px;
+  font-weight:800;
+  padding:12px 18px;
+  background:var(--accent);
+  border-radius:14px;
+  color:#fff;
+}
+.lang-buttons{
+  display:flex;
+  gap:10px;
+}
+.lang-buttons button{
+  padding:6px 12px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+  background:rgba(255,255,255,0.1);
+  color:#fff;
+  transition:0.3s;
+}
+.lang-buttons button.active{
+  background:rgba(255,255,255,0.3);
+}
+
+/* Hero */
+.hero{
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.hero-left{
+  flex:1;
+}
+.hero-left h1{
+  font-size:36px;
+  margin-bottom:8px;
+}
+.hero-left p{
+  font-size:16px;
+  margin-bottom:12px;
+}
+
+/* Cards */
+.card{
+  background:var(--card);
+  padding:18px;
+  border-radius:16px;
+  backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,0.05);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.card h3,h4{
+  font-size:20px;
+}
+
+/* Form */
+input, select, textarea{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,0.1);
+  background:rgba(255,255,255,0.05);
+  color:#fff;
+  outline:none;
+  margin-bottom:8px;
+}
+input:focus, select:focus, textarea:focus{
+  border:1px solid var(--accent);
+  box-shadow:0 0 10px rgba(255,59,47,0.4);
+}
+button.btn{
+  padding:12px 16px;
+  border:none;
+  border-radius:12px;
+  font-weight:700;
+  cursor:pointer;
+  background:var(--secondary);
+  color:#000;
+  transition:0.3s;
+}
+button.btn:hover{
+  transform:translateY(-2px);
+  background:var(--primary);
+  color:#fff;
+}
+.checkbox-container{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:14px;
+}
+
+/* Footer */
+footer{
+  text-align:center;
+  font-size:13px;
+  color:rgba(255,255,255,0.7);
+  margin-top:20px;
+}
+@media(max-width:800px){
+  .hero{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="wrap">
+  <div class="header">
+    <div class="logo">TK</div>
+    <div class="lang-buttons">
+      <button id="btnRu" class="active">RU</button>
+      <button id="btnEn">EN</button>
+      <button id="btnPl">PL</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-left">
+      <h1 id="siteTitle">TRANSFER KGD</h1>
+      <p id="heroDesc">Мы предоставляем комфортные трансферы из Калининграда в Польшу и Германию. Также выполняем доставку посылок. Все трансферы планируются заранее, в салоне комфортно более 6 пассажиров. Цены договариваются в сообщениях, все обсуждается по телефону.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Заявка на трансфер / доставку</h3>
+    <input type="text" id="custName" placeholder="Имя">
+    <input type="text" id="custPhone" placeholder="Телефон">
+    <input type="email" id="custEmail" placeholder="Email">
+    <select id="to">
+      <option>Польша</option>
+      <option>Германия</option>
+      <option>Доставка посылки</option>
+      <option>Другое</option>
+    </select>
+    <input type="date" id="date">
+    <input type="time" id="time">
+    <div class="checkbox-container">
+      <input type="checkbox" id="notRobot">
+      <label for="notRobot">Я не робот</label>
+    </div>
+    <button class="btn" id="btnCreateOrder">Отправить заявку</button>
+    <div id="orderMessage"></div>
+  </div>
+
+  <div class="card">
+    <h3>Работники</h3>
+    <button class="btn" id="btnRegisterWorker">Регистрация работника</button>
+    <div id="workersList"></div>
+  </div>
+
+  <footer>
+    © <span id="year"></span> Transfer KGD — Политика конфиденциальности | Контакты: +7 911 492 42 14 • myloksg@gmail.com
+  </footer>
+</div>
+
+<script>
+// Language
+const translations = {
+  ru:{siteTitle:"TRANSFER KGD", heroDesc:"Мы предоставляем комфортные трансферы из Калининграда в Польшу и Германию. Также выполняем доставку посылок. Все трансферы планируются заранее, в салоне комфортно более 6 пассажиров. Цены договариваются в сообщениях, все обсуждается по телефону."},
+  en:{siteTitle:"TRANSFER KGD", heroDesc:"We provide comfortable transfers from Kaliningrad to Poland and Germany. We also deliver parcels. All transfers are planned in advance, more than 6 passengers comfortably. Prices are agreed via messages, all discussed by phone."},
+  pl:{siteTitle:"TRANSFER KGD", heroDesc:"Świadczymy komfortowe transfery z Kaliningradu do Polski i Niemiec. Dostarczamy również paczki. Wszystkie transfery planowane są z wyprzedzeniem, komfortowo dla ponad 6 pasażerów. Ceny ustalane są w wiadomościach, wszystko omawiane telefonicznie."}
+};
+let lang='ru';
+function applyLang(){document.getElementById('siteTitle').textContent=translations[lang].siteTitle;document.getElementById('heroDesc').textContent=translations[lang].heroDesc;}
+document.getElementById('btnRu').addEventListener('click',()=>{lang='ru'; applyLang(); setActiveLang()});
+document.getElementById('btnEn').addEventListener('click',()=>{lang='en'; applyLang(); setActiveLang()});
+document.getElementById('btnPl').addEventListener('click',()=>{lang='pl'; applyLang(); setActiveLang()});
+function setActiveLang(){
+  document.getElementById('btnRu').classList.toggle('active',lang==='ru');
+  document.getElementById('btnEn').classList.toggle('active',lang==='en');
+  document.getElementById('btnPl').classList.toggle('active',lang==='pl');
+}
+applyLang();
+
+// Year
+document.getElementById('year').textContent=new Date().getFullYear();
+
+// Workers & Orders
+const LS_WORKERS='tk_workers_demo';
+function readWorkers(){return JSON.parse(localStorage.getItem(LS_WORKERS)||'[]');}
+function saveWorkers(arr){localStorage.setItem(LS_WORKERS,JSON.stringify(arr));}
+function renderWorkers(){
+  const list=readWorkers();
+  const container=document.getElementById('workersList');
+  container.innerHTML='';
+  if(!list.length){container.innerHTML='<div style="color:#ccc">Нет работников</div>'; return;}
+  list.forEach(w=>{const div=document.createElement('div');div.textContent=w.name+' • '+w.phone;container.appendChild(div);});
+}
+document.getElementById('btnRegisterWorker').addEventListener('click',()=>{
+  const name=prompt('Имя работника'); if(!name) return;
+  const phone=prompt('Телефон'); if(!phone) return;
+  const email=prompt('Email'); if(!email) return;
+  const workers=readWorkers(); workers.push({id:'w_'+Date.now(),name,phone,email}); saveWorkers(workers); renderWorkers();
+});
+
+// Create Order
+document.getElementById('btnCreateOrder').addEventListener('click',()=>{
+  const name=document.getElementById('custName').value.trim();
+  const phone=document.getElementById('custPhone').value.trim();
+  const email=document.getElementById('custEmail').value.trim();
+  const to=document.getElementById('to').value;
+  const date=document.getElementById('date').value;
+  const time=document.getElementById('time').value;
+  const notRobot=document.getElementById('notRobot').checked;
+  const msg=document.getElementById('orderMessage');
+  if(!name||!phone){msg.style.color='red'; msg.textContent='Введите имя и телефон'; return;}
+  if(!notRobot){msg.style.color='red'; msg.textContent='Подтвердите что вы не робот'; return;}
+  msg.style.color='lightgreen'; msg.textContent='Заявка отправлена!';
+  document.getElementById('custName').value='';document.getElementById('custPhone').value='';document.getElementById('custEmail').value='';document.getElementById('date').value='';document.getElementById('time').value='';
+});
+renderWorkers();
+
+// Particles Background
+const canvas=document.getElementById('bgCanvas');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+let particles=[];
+class Particle{
+  constructor(){
+    this.x=Math.random()*canvas.width;
+    this.y=Math.random()*canvas.height;
+    this.r=Math.random()*3+1;
+    this.dx=(Math.random()-0.5)*0.5;
+    this.dy=(Math.random()-0.5)*0.5;
+    this.color=`rgba(255,255,255,0.6)`;
+  }
+  draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=this.color;ctx.fill();}
+  update(){this.x+=this.dx; this.y+=this.dy; if(this.x>canvas.width) this.x=0; if(this.x<0) this.x=canvas.width; if(this.y>canvas.height) this.y=0; if(this.y<0) this.y=canvas.height; this.draw();}
+}
+function initParticles(){particles=[];for(let i=0;i<120;i++) particles.push(new Particle());}
+function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach(p=>p.update());requestAnimationFrame(animate);}
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth; canvas.height=window.innerHeight; initParticles();});
+initParticles(); animate();
+</script>
+</body>
+</html>
